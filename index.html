@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Estadística Aplicada · Cuaderno de seguimiento</title>
+  <meta name="description" content="Seguimiento de Estadística Aplicada (UNLaM): teoría por unidad, ejercicios resueltos, modelos de parcial con cronómetro y herramientas.">
+  <meta name="theme-color" content="#F6EFE3">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%23D9480F'/><path d='M6 24 Q16 -2 26 24' fill='none' stroke='%23FBF7F0' stroke-width='3'/></svg>">
+  <script>
+    /* Aplica el tema antes de pintar para evitar el parpadeo */
+    (function () { try { var s = JSON.parse(localStorage.getItem('estadistica-aplicada:v1') || '{}'); var t = s.tema || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'); document.documentElement.dataset.theme = t; } catch (e) {} })();
+  </script>
+  <link rel="stylesheet" href="assets/vendor/fonts/fonts.css">
+  <link rel="stylesheet" href="assets/vendor/katex/katex.min.css">
+  <script defer src="assets/vendor/katex/katex.min.js"></script>
+  <script defer src="assets/vendor/katex/auto-render.min.js" onload="window.dispatchEvent(new Event('katex-ready'))"></script>
+  <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body>
+  <a class="skip" href="#view">Saltar al contenido</a>
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="#/"><span class="logo" aria-hidden="true"></span><span>Estadística Aplicada</span></a>
+      <nav class="nav" aria-label="Principal">
+        <a href="#/" data-nav="home">Inicio</a>
+        <a href="#/parcial/1" data-nav="p1">Parcial 1</a>
+        <a href="#/parcial/2" data-nav="p2">Parcial 2</a>
+        <a href="#/simulacros" data-nav="sim">Simulacros</a>
+        <a href="#/herramientas" data-nav="tools">Herramientas</a>
+        <a href="#/formulas" data-nav="formulas">Fórmulas</a>
+      </nav>
+      <div class="top-meta">
+        <span class="meta muted">Avance</span>
+        <span class="bar"><i id="topBar"></i></span>
+        <span class="meta" id="topPct">0%</span>
+        <button class="theme-btn" id="themeBtn" aria-label="Cambiar tema"><span class="sun"></span></button>
+      </div>
+    </div>
+  </header>
+
+  <main id="view" tabindex="-1"></main>
+
+  <footer class="foot">
+    <div class="wrap">
+      <div><span class="meta muted">Materia</span><p>Estadística Aplicada · UNLaM · DIIT · 3656. Hecho con el material de la cursada 1C-2025.</p></div>
+      <div><span class="meta muted">Menú</span><p><a href="#/parcial/1">Parcial 1</a> · <a href="#/parcial/2">Parcial 2</a> · <a href="#/simulacros">Simulacros</a> · <a href="#/herramientas">Herramientas</a> · <a href="#/formulas">Fórmulas</a></p></div>
+      <div><span class="meta muted">Tu progreso</span><p>Se guarda sólo en este navegador.</p>
+        <div class="row"><button class="btn sm ghost" id="exportBtn">Exportar</button><button class="btn sm ghost" id="importBtn">Importar</button><input type="file" id="importFile" accept="application/json" hidden></div></div>
+      <div><span class="meta muted">Atajo</span><p>Si no sabés qué prueba usar, empezá por <a href="#/herramientas#arbol">¿Qué prueba uso?</a></p></div>
+    </div>
+  </footer>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="assets/js/stats.js"></script>
+  <script src="assets/js/content-p1.js"></script>
+  <script src="assets/js/content-p2.js"></script>
+  <script src="assets/js/modelos.js"></script>
+  <script src="assets/js/app.js"></script>
+</body>
+</html>
