@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="es-AR" class="print-sheet">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Formulario · Estadística Aplicada</title>
+  <link rel="stylesheet" href="assets/vendor/fonts/fonts.css">
+  <link rel="stylesheet" href="assets/vendor/katex/katex.min.css">
+  <link rel="stylesheet" href="assets/css/formulario.css">
+  <style>
+    @page { size: A4; margin: 0; }
+    html, body { margin: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .print-sheet .sheet::before, .print-sheet .sheet::after { display: none; }
+    .runhead { display: none; }
+    @media print {
+      html.print-sheet { background-color: #f3f0e6; }
+      .pagebg { position: fixed; inset: 0; background-color: #f3f0e6; background-image: linear-gradient(90deg, transparent 23mm, rgba(201, 74, 70, .85) 23mm, rgba(201, 74, 70, .85) 23.5mm, transparent 23.5mm), radial-gradient(circle at 8.5mm 14mm, #c9d3e3 1.8mm, transparent 2mm), linear-gradient(#b9cbe9 1px, transparent 1px), linear-gradient(90deg, #b9cbe9 1px, transparent 1px); background-size: 100% 100%, 17mm 28mm, 5mm 5mm, 5mm 5mm; background-repeat: no-repeat, repeat-y, repeat, repeat; z-index: -1; }
+      .print-sheet .sheet { background: none; padding: 17mm 14mm 16mm 32mm; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+      .runhead { display: flex; position: fixed; top: 6mm; left: 32mm; right: 14mm; justify-content: space-between; font-family: "Kalam", cursive; font-size: 9pt; color: #666; }
+      .dl { display: none; }
+    }
+    @media screen {
+      html.print-sheet { background: #e9e4d6; }
+      .print-sheet .sheet { max-width: 210mm; margin: 24px auto; padding: 20mm 16mm 20mm 34mm; background-image: linear-gradient(90deg, transparent 23mm, rgba(201, 74, 70, .85) 23mm, rgba(201, 74, 70, .85) 23.5mm, transparent 23.5mm), radial-gradient(circle at 8.5mm 14mm, #c9d3e3 1.8mm, transparent 2mm), linear-gradient(#b9cbe9 1px, transparent 1px), linear-gradient(90deg, #b9cbe9 1px, transparent 1px); background-size: 100% 100%, 17mm 28mm, 5mm 5mm, 5mm 5mm; background-repeat: no-repeat, repeat-y, repeat, repeat; background-color: #f3f0e6; box-shadow: 0 10px 40px rgba(0,0,0,.18); }
+      .dl { position: fixed; right: 16px; bottom: 16px; font-family: "Kalam", cursive; font-size: 18px; background: #b0302e; color: #fff; padding: 8px 18px; border-radius: 99px; text-decoration: none; box-shadow: 0 6px 18px rgba(0,0,0,.2); }
+    }
+  </style>
+</head>
+<body>
+  <div class="pagebg"></div>
+  <div class="runhead"><span>Formulario de Estadística Aplicada</span><span>DIIT-UNLaM</span></div>
+  <a class="dl" href="assets/pdf/Formulario_Estadistica_Aplicada.pdf" download>Descargar PDF</a>
+  <article class="sheet" id="sheet"></article>
+  <script src="assets/js/stats.js"></script>
+  <script src="assets/js/formulario.js"></script>
+  <script src="assets/vendor/katex/katex.min.js"></script>
+  <script src="assets/vendor/katex/auto-render.min.js"></script>
+  <script>
+    var el = document.getElementById('sheet');
+    el.innerHTML = window.Formulario.build();
+    renderMathInElement(el, { delimiters: [{ left: '\\[', right: '\\]', display: true }, { left: '\\(', right: '\\)', display: false }], throwOnError: false });
+    document.fonts.ready.then(function () { document.body.dataset.ready = '1'; });
+  </script>
+</body>
+</html>

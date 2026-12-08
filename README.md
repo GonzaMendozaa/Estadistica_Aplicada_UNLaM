@@ -2,10 +2,10 @@
 
 Web estática (HTML + CSS + JS, sin compilar ni instalar nada) para seguir la materia Estadística Aplicada (UNLaM):
 
-- **Parcial 1 y Parcial 2** separados, con 13 unidades. Cada una tiene: la idea, teoría, fórmulas con cada símbolo explicado, paso a paso para el parcial, ejercicios resueltos con gráfico de la distribución, errores comunes, autoevaluación y checklist de temas.
+- **13 unidades**, cada una con su color, pictograma y la pregunta que responde (agrupadas de forma sutil según el parcial en que entran). Cada una tiene: la idea, teoría, fórmulas con cada símbolo explicado, paso a paso para el parcial, ejercicios resueltos con gráfico de la distribución, errores comunes, autoevaluación y checklist de temas.
 - **Simulacros**: modelos de parcial resueltos con cronómetro (tiempo total y por ejercicio, resoluciones bloqueadas hasta entregar, historial de intentos). También podés abrir un PDF o foto de un parcial propio y usar el mismo cronómetro.
 - **Herramientas**: calculadora de p-valor y valores críticos (Z, t, χ², F) con gráfico, y un árbol "¿Qué prueba uso?".
-- **Hoja de fórmulas** con todo junto.
+- **Hoja de fórmulas** estilo cuaderno (como el formulario de PyE), para leer en la web o bajar en PDF (`assets/pdf/`). Si cambiás `formulario.js`, abrí `formulario.html` e imprimí a PDF con fondo activado para regenerarlo.
 - Modo claro/oscuro. El progreso se guarda en el navegador (localStorage) y se puede exportar/importar desde el pie de página.
 
 Todo funciona sin conexión a internet: las fuentes y KaTeX están incluidos en `assets/vendor/`.
@@ -33,6 +33,7 @@ assets/js/stats.js         distribuciones Z, t, χ², F y gráficos
 assets/js/content-p1.js    unidades del Parcial 1
 assets/js/content-p2.js    unidades del Parcial 2
 assets/js/modelos.js       modelos de parcial resueltos
+assets/js/unit-meta.js     color, pictograma y pregunta de cada unidad
 assets/js/app.js           navegación, progreso, cronómetro
 assets/vendor/             KaTeX y fuentes (licencias MIT / OFL)
 ```

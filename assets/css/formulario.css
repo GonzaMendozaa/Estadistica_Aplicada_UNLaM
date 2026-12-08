@@ -1,0 +1,82 @@
+/* =========================================================================
+   Hoja de fórmulas estilo cuaderno cuadriculado.
+   Se usa en la página Fórmulas (.sheet) y en formulario.html (impresión / PDF).
+   ========================================================================= */
+.sheet {
+  --sq: 18.9px;              /* 5 mm */
+  --grid: #b9cbe9;
+  --paper: #f3f0e6;
+  --ink: #232323;
+  --blue: #1e4f9c;
+  --red: #b0302e;
+  --margin-x: 64px;
+  position: relative;
+  color: var(--ink);
+  font-family: "KaTeX_Main", "Latin Modern Roman", "Times New Roman", serif;
+  font-size: 15px;
+  line-height: 1.42;
+  background-color: var(--paper);
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: var(--sq) var(--sq);
+  background-position: -1px -1px;
+  padding: 46px 52px 56px calc(var(--margin-x) + 26px);
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+/* Margen rojo y agujeros de carpeta */
+.sheet::before { content: ""; position: absolute; top: 0; bottom: 0; left: var(--margin-x); width: 1.4px; background: #c94a46; opacity: .85; }
+.sheet::after {
+  content: ""; position: absolute; top: 0; bottom: 0; left: 18px; width: 14px;
+  background-image: radial-gradient(circle at 7px 7px, #c9d3e3 5px, transparent 5.6px);
+  background-size: 14px 104px; background-position: 0 40px; background-repeat: repeat-y;
+}
+.sheet > * { position: relative; }
+.sheet b { font-weight: 700; }
+.sheet .katex { font-size: 1.05em; }
+
+.ftitle { text-align: center; margin-bottom: 18px; }
+.ftitle h1 { font-family: "Kalam", cursive; font-weight: 400; font-size: 52px; line-height: 1.05; margin: 0; letter-spacing: -.01em; }
+.fsub { font-family: "Kalam", cursive; color: var(--blue); font-size: 20px; line-height: 1.2; }
+.ftag { font-style: italic; font-size: 14px; color: #333; }
+
+.fh { font-family: "Kalam", cursive; font-weight: 400; font-size: 34px; line-height: 1.15; margin: 22px 0 8px; letter-spacing: -.005em; break-after: avoid; }
+.fs { font-family: "Kalam", cursive; font-weight: 400; color: var(--blue); font-size: 23px; line-height: 1.2; margin: 14px 0 6px; break-after: avoid; }
+.sheet p { margin: 6px 0 10px; text-align: justify; }
+.fnota { font-style: italic; }
+
+.fbox { background: #fbf9f2; border: 1px solid #ddd5c0; border-radius: 4px; box-shadow: 3px 4px 0 rgba(60, 50, 30, .14); padding: 9px 12px; margin: 8px 0 12px; break-inside: avoid; font-size: 14.2px; }
+.fbox.two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.fbox .ft { font-weight: 700; margin-bottom: 3px; }
+.fbox .fl { margin: 3px 0; }
+.fbox .katex-display { margin: 4px 0; }
+.apunte { border: 1.5px solid var(--red); border-radius: 4px; background: #fbf9f2; box-shadow: 3px 4px 0 rgba(120, 30, 30, .16); padding: 6px 12px 9px; margin: 8px 0 14px; break-inside: avoid; font-size: 14.2px; }
+.apunte .at { font-family: "Kalam", cursive; font-weight: 700; color: var(--red); font-size: 19px; line-height: 1.2; }
+.apunte .fl { margin: 2px 0; }
+.fol { margin: 4px 0 12px; padding-left: 22px; }
+.fol li { margin: 2px 0; }
+
+table.fcases, table.ftab { border-collapse: collapse; width: 100%; font-size: 13.6px; }
+table.fcases th, table.fcases td { border-bottom: 1px solid #ddd5c0; padding: 4px 8px; text-align: left; }
+table.fcases th { font-weight: 700; border-bottom: 1.4px solid #555; }
+table.fcases tr:last-child td { border-bottom: 0; }
+
+.ftabs { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; align-items: start; }
+table.ftab { background: #fbf9f2; border: 1px solid #ddd5c0; box-shadow: 3px 4px 0 rgba(60, 50, 30, .14); font-size: 12.4px; }
+table.ftab th, table.ftab td { padding: 2px 7px; text-align: right; border-bottom: 1px solid #ebe4d2; }
+table.ftab th { border-bottom: 1.4px solid #555; font-weight: 700; }
+table.ftab td:first-child, table.ftab th:first-child { text-align: left; font-weight: 700; }
+table.ftab tr:nth-child(5n+1) td { border-bottom-color: #cfc6ae; }
+.fh + p, .fh + .fbox, .fh + p + .fbox, .fs + .fbox, .fs + .ftab, .fs + p { break-before: avoid-page; }
+.fbreak { break-before: page; height: 0; }
+
+@media (max-width: 720px) {
+  .sheet { --margin-x: 26px; padding: 26px 16px 32px 40px; font-size: 14px; }
+  .sheet::after { display: none; }
+  .ftitle h1 { font-size: 36px; }
+  .fh { font-size: 27px; }
+  .fbox.two, .ftabs { grid-template-columns: 1fr; }
+  .fbox { overflow-x: auto; }
+  .sheet p { text-align: left; }
+}

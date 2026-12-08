@@ -16,6 +16,7 @@
   <script defer src="assets/vendor/katex/katex.min.js"></script>
   <script defer src="assets/vendor/katex/auto-render.min.js" onload="window.dispatchEvent(new Event('katex-ready'))"></script>
   <link rel="stylesheet" href="assets/css/styles.css">
+  <link rel="stylesheet" href="assets/css/formulario.css">
 </head>
 <body>
   <a class="skip" href="#view">Saltar al contenido</a>
@@ -24,12 +25,12 @@
       <a class="brand" href="#/"><span class="logo" aria-hidden="true"></span><span>Estadística Aplicada</span></a>
       <nav class="nav" aria-label="Principal">
         <a href="#/" data-nav="home">Inicio</a>
-        <a href="#/parcial/1" data-nav="p1">Parcial 1</a>
-        <a href="#/parcial/2" data-nav="p2">Parcial 2</a>
+        <span class="nav-units"><button class="navbtn" id="unitsBtn" data-nav="units" aria-expanded="false" aria-controls="mega">Unidades <span class="chev" aria-hidden="true"></span></button></span>
         <a href="#/simulacros" data-nav="sim">Simulacros</a>
         <a href="#/herramientas" data-nav="tools">Herramientas</a>
         <a href="#/formulas" data-nav="formulas">Fórmulas</a>
       </nav>
+      <div class="mega-menu" id="mega" role="menu"></div>
       <div class="top-meta">
         <span class="meta muted">Avance</span>
         <span class="bar"><i id="topBar"></i></span>
@@ -44,7 +45,7 @@
   <footer class="foot">
     <div class="wrap">
       <div><span class="meta muted">Materia</span><p>Estadística Aplicada · UNLaM · DIIT · 3656. Hecho con el material de la cursada 1C-2025.</p></div>
-      <div><span class="meta muted">Menú</span><p><a href="#/parcial/1">Parcial 1</a> · <a href="#/parcial/2">Parcial 2</a> · <a href="#/simulacros">Simulacros</a> · <a href="#/herramientas">Herramientas</a> · <a href="#/formulas">Fórmulas</a></p></div>
+      <div><span class="meta muted">Menú</span><p><a href="#/unidades">Unidades</a> · <a href="#/simulacros">Simulacros</a> · <a href="#/herramientas">Herramientas</a> · <a href="#/formulas">Fórmulas</a></p></div>
       <div><span class="meta muted">Tu progreso</span><p>Se guarda sólo en este navegador.</p>
         <div class="row"><button class="btn sm ghost" id="exportBtn">Exportar</button><button class="btn sm ghost" id="importBtn">Importar</button><input type="file" id="importFile" accept="application/json" hidden></div></div>
       <div><span class="meta muted">Atajo</span><p>Si no sabés qué prueba usar, empezá por <a href="#/herramientas#arbol">¿Qué prueba uso?</a></p></div>
@@ -56,6 +57,8 @@
   <script src="assets/js/content-p1.js"></script>
   <script src="assets/js/content-p2.js"></script>
   <script src="assets/js/modelos.js"></script>
+  <script src="assets/js/unit-meta.js"></script>
+  <script src="assets/js/formulario.js"></script>
   <script src="assets/js/app.js"></script>
 </body>
 </html>

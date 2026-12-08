@@ -73,19 +73,34 @@
   const chip = (t) => `<span class="chip">#${esc(t)}</span>`;
   const prog = (p, cls = '') => `<div class="prog ${cls}" role="progressbar" aria-valuenow="${p}" aria-valuemin="0" aria-valuemax="100"><i style="width:${p}%"></i></div>`;
 
+  const META = window.UNIT_META;
+  const parcialName = (n) => n === 1 ? '1er parcial' : '2do parcial';
   function unitCard(u) {
-    const p = unitPct(u), s = unitState(u);
-    const tags = u.temas.slice(0, 1).map(t => t.toLowerCase());
-    return `<a class="ucard" href="#/unidad/${u.id}" data-state="${s}" data-parcial="${u.parcial}">
-      <div class="top"><span class="n">${u.n}</span><span class="badge ${s === 'dominada' ? 'done' : s === 'en-curso' ? 'warm' : ''}">${stateLabel[s]}</span></div>
-      <div>
-        <div class="meta muted">Parcial ${u.parcial} · ${u.tiempo} · ${u.temas.length} temas</div>
+    const p = unitPct(u), s = unitState(u), m = META[u.id];
+    return `<a class="ucard" href="#/unidad/${u.id}" data-state="${s}" data-parcial="${u.parcial}" style="--uc:${m.color}">
+      <div class="ucard-band"><span class="glyph">${m.glyph}</span><span class="n">${u.n}</span></div>
+      <div class="ucard-body">
+        <div class="meta muted">Unidad ${u.n} · ${esc(m.corto)}</div>
         <h3>${esc(u.titulo)}</h3>
-        <p>${esc(u.bajada)}</p>
-        <div class="prompt"><span class="g">›</span> ${esc(tags[0])}<span class="caret"></span></div>
+        <p class="q">${esc(m.pregunta)}</p>
+        <div class="keys">${m.claves.map(k => `<span>${esc(k)}</span>`).join('')}</div>
       </div>
-      <div class="foot">${prog(p)}<div class="meta muted">${p}% dominado</div></div>
+      <div class="ucard-foot">${prog(p, 'uc')}<div class="foot-row"><span class="meta muted">${p ? p + '% · ' + stateLabel[s] : 'Sin empezar'}</span><span class="meta muted ptag">${parcialName(u.parcial)}</span></div></div>
     </a>`;
+  }
+  function unitsIndex(list = UNITS) {
+    let out = '';
+    [1, 2].forEach(n => {
+      const us = list.filter(u => u.parcial === n); if (!us.length) return;
+      out += `<div class="group-rule"><span class="meta muted">Entran en el ${parcialName(n)} · unidades ${us[0].n} a ${us[us.length - 1].n}</span></div>${us.map(unitCard).join('')}`;
+    });
+    return `<div class="units-grid" id="unitsGrid">${out}</div>`;
+  }
+  function unitSwitcher(cur) {
+    return `<nav class="uswitch" aria-label="Todas las unidades">${UNITS.map((u, i) => `${i && UNITS[i - 1].parcial !== u.parcial ? '<span class="usep" aria-hidden="true"></span>' : ''}<a href="#/unidad/${u.id}" style="--uc:${META[u.id].color}" class="${u.id === cur ? 'on' : ''} ${unitState(u)}" title="${u.n} · ${esc(u.titulo)}" ${u.id === cur ? 'aria-current="page"' : ''}>${u.n}</a>`).join('')}</nav>`;
+  }
+  function megaMenu() {
+    return [1, 2].map(n => `<div class="mm-col"><span class="meta muted">${parcialName(n)}</span>${UNITS.filter(u => u.parcial === n).map(u => `<a href="#/unidad/${u.id}" style="--uc:${META[u.id].color}"><span class="mm-g">${META[u.id].glyph}</span><span><b>${u.n}</b> ${esc(u.titulo)}</span></a>`).join('')}</div>`).join('') + `<a class="mm-all" href="#/unidades">Ver todas las unidades →</a>`;
   }
 
   function modelCard(m) {
@@ -118,12 +133,12 @@
         <h1 class="mega">Estadística<br><span class="r">Aplicada.</span></h1>
         <p class="typer meta" aria-live="off"><span class="g">›</span> <span id="typed"></span><span class="caret"></span></p>
         <div class="row">
-          <a class="btn primary" href="#/parcial/1">Empezar por el Parcial 1 <span class="arr">→</span></a>
+          <a class="btn primary" href="#/unidades">Ver las 13 unidades <span class="arr">→</span></a>
           <a class="btn" href="#/simulacros">Practicar un parcial con tiempo</a>
           ${next ? `<a class="btn ghost" href="#/unidad/${next.id}">Seguir: ${esc(next.n)} · ${esc(next.titulo)}</a>` : ''}
         </div>
         <div class="intro3">
-          <div><span class="meta red">01 · Qué hay</span><p>13 unidades divididas por parcial, cada una con la idea, la teoría, las fórmulas con cada símbolo explicado, una receta paso a paso, ejercicios resueltos y autoevaluación.</p></div>
+          <div><span class="meta red">01 · Qué hay</span><p>13 unidades, cada una con la idea, la teoría, las fórmulas con cada símbolo explicado, una receta paso a paso, ejercicios resueltos y autoevaluación.</p></div>
           <div><span class="meta red">02 · Cómo usarla</span><p>Leé la unidad, hacé los ejercicios de la guía y tildá cada tema cuando lo domines. Después medite con un modelo de parcial y el cronómetro.</p></div>
           <div><span class="meta red">03 · Tu progreso</span><p>Se guarda en este navegador. Si cambiás de compu podés exportarlo e importarlo desde el pie de página.</p></div>
         </div>
@@ -156,24 +171,20 @@
         <a class="tile" href="#/simulacros"><div class="tile-vis clock-vis"><span id="miniClock">02:00:00</span></div><div class="meta">Cronómetro de parcial</div><p>Medí cuánto tardás por ejercicio y en total.</p></a>
         <a class="tile" href="#/herramientas"><div class="tile-vis">${miniCurve()}</div><div class="meta">Calculadora de p-valor</div><p>Z, t, χ² y F: críticos, p-valor y gráfico.</p></a>
         <a class="tile" href="#/herramientas#arbol"><div class="tile-vis tree-vis"><span>¿apareadas?</span><span>→ caso 3</span><span>¿σ² conocidas?</span><span>→ caso 1</span></div><div class="meta">¿Qué prueba uso?</div><p>Respondé preguntas y te dice qué unidad aplicar.</p></a>
-        <a class="tile" href="#/formulas"><div class="tile-vis formula-vis">\\(\\bar x \\pm z\\,\\tfrac{\\sigma}{\\sqrt n}\\)</div><div class="meta">Hoja de fórmulas</div><p>Todas las fórmulas juntas, con cada símbolo.</p></a>
+        <a class="tile" href="#/formulas"><div class="tile-vis formula-vis">\\(\\bar x \\pm z\\,\\tfrac{\\sigma}{\\sqrt n}\\)</div><div class="meta">Hoja de fórmulas</div><p>Formulario estilo cuaderno, para leer o bajar en PDF.</p></a>
       </div>
     </section>
 
     <section class="wrap sec-block">
-      <div class="sec-title"><h2 class="h2">Unidades.</h2></div>
-      <div class="filters" role="tablist">
-        ${[['all', 'Todas', counts.all], ['p1', 'Parcial 1', counts.p1], ['p2', 'Parcial 2', counts.p2], ['pendiente', 'Pendientes', counts.pend], ['en-curso', 'En curso', counts.cur], ['dominada', 'Dominadas', counts.dom]]
-          .map(([k, l, c], i) => `<button class="filter" data-f="${k}" aria-pressed="${i === 0}">${l}<sup>${c}</sup></button>`).join('')}
-      </div>
-      <div class="units-grid" id="unitsGrid">${UNITS.map(unitCard).join('')}</div>
+      <div class="sec-title"><h2 class="h2">Unidades.</h2><p class="muted">Cada unidad responde una pregunta distinta. Tenés el color y el dibujo para reconocerla rápido.</p></div>
+      ${unitsIndex()}
     </section>
 
     <section class="wrap sec-block">
       <div class="sec-title"><h2 class="h2">Recorrido.</h2><p class="muted">El orden de la cursada. Cada punto se llena cuando dominás la unidad.</p></div>
       <ol class="journey">
-        ${UNITS.map((u, i) => `${i === 0 || UNITS[i - 1].parcial !== u.parcial ? `<li class="jsep"><span class="meta">Parcial ${u.parcial}</span></li>` : ''}
-          <li class="j ${unitState(u)}"><a href="#/unidad/${u.id}"><span class="dot"></span><span class="meta muted">${u.n}</span><span class="jt">${esc(u.titulo)}</span><span class="meta muted">${unitPct(u)}%</span></a></li>`).join('')}
+        ${UNITS.map((u, i) => `${i === 0 || UNITS[i - 1].parcial !== u.parcial ? `<li class="jsep"><span class="meta muted">${parcialName(u.parcial)}</span></li>` : ''}
+          <li class="j ${unitState(u)}" style="--uc:${META[u.id].color}"><a href="#/unidad/${u.id}"><span class="dot"></span><span class="meta muted">${u.n}</span><span class="jt">${esc(u.titulo)}</span><span class="meta muted">${unitPct(u)}%</span></a></li>`).join('')}
       </ol>
     </section>
 
@@ -189,27 +200,13 @@
     return `<svg viewBox="0 0 240 74" class="mini"><path d="${r}" class="rej"/><path d="${d}" class="pdf"/><line x1="0" x2="240" y1="70" y2="70" class="axis"/></svg>`;
   }
 
-  V.parcial = (n) => {
-    n = +n; const us = UNITS.filter(u => u.parcial === n); const ms = MODELOS.filter(m => m.parcial === n);
-    const d = daysTo(st.fechas['p' + n]);
-    const desc = n === 1
-      ? 'Descriptiva, distribuciones conjuntas, estimación bayesiana y ensayos de hipótesis para medias, proporciones y varianzas. Estructura típica: boxplot, prueba F, comparación de medias y bayesiana.'
-      : 'Pruebas χ² (independencia y bondad de ajuste), ANOVA con Tukey, correlación y regresión simple y múltiple leyendo salidas de InfoStat.';
-    return `
+  V.unidades = () => `
     <section class="page-head"><div class="wrap">
-      <div class="kicker"><span class="pill">Parcial ${n}</span><span class="pill">${us.length} unidades</span>${d != null && d >= 0 ? `<span class="pill red">${d} días</span>` : ''}</div>
-      <h1 class="h1">Parcial ${n === 1 ? 'uno' : 'dos'}.</h1>
-      <p class="lead">${desc}</p>
-      <div class="head-prog">${prog(parcialPct(n), 'red')}<span class="meta">${parcialPct(n)}% dominado</span></div>
+      <div class="kicker"><span class="pill">13 unidades</span><span class="pill">${totalPct()}% dominado</span></div>
+      <h1 class="h1">Unidades.</h1>
+      <p class="lead">Cada unidad es una herramienta distinta y responde una pregunta concreta. Si no sabés cuál usar, probá <a href="#/herramientas#arbol">¿Qué prueba uso?</a></p>
     </div></section>
-    <section class="wrap sec-block">
-      <div class="units-grid">${us.map(unitCard).join('')}</div>
-    </section>
-    <section class="wrap sec-block">
-      <div class="sec-title"><h2 class="h2">Modelos de parcial.</h2><p class="muted">Resolvelos con el cronómetro y después compará con la resolución.</p></div>
-      <div class="model-list">${ms.map(modelCard).join('') || '<p class="muted">Todavía no hay modelos para este parcial.</p>'}</div>
-    </section>`;
-  };
+    <section class="wrap sec-block">${unitsIndex()}</section>`;
 
   V.unidad = (id) => {
     const i = UNITS.findIndex(u => u.id === id); if (i < 0) return V.notfound();
@@ -218,22 +215,32 @@
     const qs = st.quiz[u.id] || {};
     const secs = [['idea', 'La idea'], ['teoria', 'Teoría'], ['formulas', 'Fórmulas'], ['receta', 'Paso a paso'], ['ejemplos', 'Ejercicios resueltos'], ['errores', 'Errores comunes'], ['quiz', 'Autoevaluación'], ['temas', 'Checklist']];
     return `
-    <section class="unit-head"><div class="wrap">
-      <div class="left">
-        <div class="kicker"><a class="pill" href="#/parcial/${u.parcial}">← Parcial ${u.parcial}</a><span class="pill">${u.tiempo} de lectura</span></div>
-        <span class="bign">${u.n}</span>
-        <h1 class="h1 unit-title">${esc(u.titulo)}</h1>
-        <p class="lead">${esc(u.bajada)}</p>
+    <div class="wrap">${unitSwitcher(u.id)}</div>
+    <section class="unit-head" style="--uc:${META[u.id].color}"><div class="wrap">
+      <div class="uhero">
+        <div class="uhero-l">
+          <div class="meta">Unidad ${u.n} · ${esc(META[u.id].corto)}</div>
+          <p class="uq">${esc(META[u.id].pregunta)}</p>
+          <div class="keys light">${META[u.id].claves.map(k => `<span>${esc(k)}</span>`).join('')}</div>
+        </div>
+        <div class="uhero-r"><span class="glyph">${META[u.id].glyph}</span><span class="bign">${u.n}</span></div>
       </div>
-      <aside class="right">
-        <div class="meta muted">Tu avance</div>
-        <div class="big-pct" id="uPct">${unitPct(u)}<small>%</small></div>
-        ${prog(unitPct(u), 'red')}
-        <div class="meta muted" id="uState">${stateLabel[unitState(u)]}</div>
-        <a class="btn ghost sm" href="#/unidad/${u.id}" data-jump="temas">Ir al checklist ↓</a>
-      </aside>
+      <div class="uhead-row">
+        <div class="left">
+          <h1 class="h1 unit-title">${esc(u.titulo)}</h1>
+          <p class="lead">${esc(u.bajada)}</p>
+          <p class="meta muted ptag-line">${u.tiempo} de lectura · ${u.temas.length} temas · entra en el ${parcialName(u.parcial)}</p>
+        </div>
+        <aside class="right">
+          <div class="meta muted">Tu avance</div>
+          <div class="big-pct" id="uPct">${unitPct(u)}<small>%</small></div>
+          ${prog(unitPct(u), 'uc')}
+          <div class="meta muted" id="uState">${stateLabel[unitState(u)]}</div>
+          <a class="btn ghost sm" href="#/unidad/${u.id}" data-jump="temas">Ir al checklist ↓</a>
+        </aside>
+      </div>
     </div></section>
-    <div class="wrap unit-layout">
+    <div class="wrap unit-layout" style="--uc:${META[u.id].color}">
       <nav class="toc" aria-label="Secciones">${secs.map(([k, l], j) => `<a href="#/unidad/${u.id}" data-jump="${k}"><span class="i">${String(j + 1).padStart(2, '0')}</span>${l}</a>`).join('')}</nav>
       <article class="content">
         <section class="sec" id="s-idea"><div class="sec-head"><span class="i">01</span><h2 class="h2">La idea</h2></div><div class="prose">${u.idea}</div></section>
@@ -250,8 +257,8 @@
       </article>
     </div>
     <nav class="pager wrap">
-      ${prev ? `<a href="#/unidad/${prev.id}"><span class="meta muted">← Anterior · ${prev.n}</span><span class="t">${esc(prev.titulo)}</span></a>` : `<a href="#/"><span class="meta muted">←</span><span class="t">Inicio</span></a>`}
-      ${next ? `<a href="#/unidad/${next.id}"><span class="meta muted">Siguiente · ${next.n} →</span><span class="t">${esc(next.titulo)}</span></a>` : `<a href="#/simulacros"><span class="meta muted">→</span><span class="t">Simulacros</span></a>`}
+      ${prev ? `<a href="#/unidad/${prev.id}" style="--uc:${META[prev.id].color}"><span class="meta muted">← Anterior · ${prev.n}</span><span class="t">${esc(prev.titulo)}</span></a>` : `<a href="#/"><span class="meta muted">←</span><span class="t">Inicio</span></a>`}
+      ${next ? `<a href="#/unidad/${next.id}" style="--uc:${META[next.id].color}"><span class="meta muted">Siguiente · ${next.n} →</span><span class="t">${esc(next.titulo)}</span></a>` : `<a href="#/simulacros"><span class="meta muted">→</span><span class="t">Simulacros</span></a>`}
     </nav>`;
   };
 
@@ -461,35 +468,37 @@
 
   V.formulas = () => `
     <section class="page-head"><div class="wrap">
-      <div class="kicker"><span class="pill">Hoja de fórmulas</span><span class="pill">${UNITS.reduce((a, u) => a + u.formulas.length, 0)} fórmulas</span></div>
+      <div class="kicker"><span class="pill">Hoja de fórmulas</span><span class="pill">PDF A4 · 7 páginas</span></div>
       <h1 class="h1">Fórmulas.</h1>
-      <p class="lead">Todas las fórmulas de las unidades, con cada símbolo. Para imprimir, usá Ctrl + P.</p>
+      <p class="lead">El formulario de los dos parciales en formato cuaderno, con las anotaciones de cursada. Lo podés leer acá, descargarlo en PDF o imprimirlo.</p>
+      <div class="row" style="margin-top:22px">
+        <a class="btn primary" href="assets/pdf/Formulario_Estadistica_Aplicada.pdf" download>Descargar PDF <span class="arr">↓</span></a>
+        <a class="btn" href="formulario.html" target="_blank" rel="noopener">Abrir para imprimir</a>
+      </div>
     </div></section>
-    ${[1, 2].map(n => `<section class="wrap sec-block"><div class="sec-title"><h2 class="h2">Parcial ${n}.</h2></div>
-      ${UNITS.filter(u => u.parcial === n).map(u => `<h3 class="h3"><a href="#/unidad/${u.id}">${u.n} · ${esc(u.titulo)}</a></h3><div class="sheet-cols">${u.formulas.map(formulaBlock).join('')}</div>`).join('')}
-    </section>`).join('')}`;
+    <section class="wrap sec-block"><div class="sheet-wrap"><article class="sheet">${window.Formulario.build()}</article></div></section>`;
 
   V.notfound = () => `<section class="page-head"><div class="wrap"><h1 class="h1">No existe.</h1><p class="lead"><a href="#/">Volver al inicio</a></p></div></section>`;
 
   /* ---------------------------------------------------------- Router */
   let tick = null, typer = null;
   function route() {
-    clearInterval(tick); tick = null; clearTimeout(typer);
+    clearInterval(tick); tick = null; clearTimeout(typer); closeMenu();
     const h = location.hash.replace(/^#\/?/, '');
     const [a, b] = h.split(/[/#]/);
     const view = $('#view');
     let html, nav = '';
     if (!a) { html = V.home(); nav = 'home'; }
-    else if (a === 'parcial') { html = V.parcial(b); nav = 'p' + b; }
-    else if (a === 'unidad') { html = V.unidad(b); const u = UNITS.find(x => x.id === b); nav = u ? 'p' + u.parcial : ''; }
+    else if (a === 'unidades' || a === 'parcial') { html = V.unidades(); nav = 'units'; }
+    else if (a === 'unidad') { html = V.unidad(b); nav = 'units'; }
     else if (a === 'simulacros') { html = V.simulacros(); nav = 'sim'; }
     else if (a === 'simulacro') { html = V.simulacro(b); nav = 'sim'; }
     else if (a === 'herramientas') { html = V.herramientas(); nav = 'tools'; }
     else if (a === 'formulas') { html = V.formulas(); nav = 'formulas'; }
     else html = V.notfound();
     view.innerHTML = `<div class="view">${html}</div>`;
-    $$('.nav a').forEach(x => x.removeAttribute('aria-current'));
-    $$('.nav a').forEach(x => { if (x.dataset.nav === nav) x.setAttribute('aria-current', 'page'); });
+    $$('.nav [data-nav]').forEach(x => x.removeAttribute('aria-current'));
+    $$('.nav [data-nav]').forEach(x => { if (x.dataset.nav === nav) x.setAttribute('aria-current', 'page'); });
     updateTop();
     math(view);
     if (!location.hash.includes('#arbol')) window.scrollTo({ top: 0, behavior: 'instant' });
@@ -543,10 +552,17 @@
   }
   function rerenderSim() { const y = window.scrollY; route(); window.scrollTo(0, y); }
 
+  /* ---------------------------------------------------------- Menú de unidades */
+  function closeMenu() { const m = $('#mega'), b = $('#unitsBtn'); if (m) m.classList.remove('open'); if (b) b.setAttribute('aria-expanded', 'false'); }
+  function initMenu() { const m = $('#mega'); if (m && !m.innerHTML.trim()) m.innerHTML = megaMenu(); }
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeMenu(); });
+
   /* ---------------------------------------------------------- Eventos */
   document.addEventListener('click', (ev) => {
+    if (!ev.target.closest('#mega, #unitsBtn')) closeMenu();
     const tg = ev.target.closest('button, a, summary, label.dropzone');
     if (!tg) return;
+    if (tg.id === 'unitsBtn') { initMenu(); const m = $('#mega'); const open = !m.classList.contains('open'); m.classList.toggle('open', open); tg.setAttribute('aria-expanded', String(open)); return; }
 
     if (tg.id === 'themeBtn') { st.tema = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; save(); applyTheme(); return; }
 
@@ -663,6 +679,7 @@
     updateTop();
   }
 
+  initMenu();
   window.addEventListener('hashchange', route);
   document.addEventListener('DOMContentLoaded', route);
   if (document.readyState !== 'loading') route();
